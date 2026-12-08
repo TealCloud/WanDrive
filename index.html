@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WanDrive: Factorized Conditioning for Multi-View Driving Video Generation</title>
+  <meta name="description" content="WanDrive is a factorized conditioning framework for controllable multi-view driving video generation. Explore the paper, framework, and six-view driving demos.">
+  <meta name="color-scheme" content="light">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./main.js"></script>
+</head>
+<body>
+  <main id="main">
+    <section class="hero" aria-labelledby="paper-title">
+      <div class="wrap hero-content">
+        <h1 id="paper-title">
+          <span class="project-name">
+            WanDrive
+          </span>
+          <span class="title">
+            Factorized Conditioning for Multi-View Driving Video Generation
+          </span>
+        </h1>
+        <ul class="authors" aria-label="Authors">
+          <li>Zihang Li<sup>1,2</sup></li>
+          <li>Qian Ye<sup>2</sup></li>
+          <li>Zhen Wang<sup>2</sup></li>
+          <li>Rongshen Hu<sup>1</sup></li>
+          <li>Xiaoqiang Li<sup>1,*</sup></li>
+        </ul>
+        <ul class="affiliations" aria-label="Affiliations">
+          <li><sup>1</sup> School of Computer Engineering and Science, Shanghai University</li>
+          <li><sup>2</sup> Jingshuo Data Technology</li>
+        </ul>
+        <p class="author-note">* Corresponding author</p>
+        <nav class="paper-actions" aria-label="Paper resources">
+          <button type="button" class="button paper-action" disabled>Paper</button>
+          <a class="button paper-action" href="#supplementary">Supplementary</a>
+          <a class="button paper-action" href="#bibtex">BibTex</a>
+        </nav>
+      </div>
+    </section>
+
+    <figure id="method" class="wrap framework">
+      <img src="./assets/framework.webp" width="2608" height="1290" fetchpriority="high" alt="WanDrive framework diagram showing global text and camera context at every transformer block, and a single injection of fused dense, sparse, and bird’s-eye-view control signals at an intermediate block.">
+      <figcaption>
+        <strong>Overview of WanDrive.</strong> Text and camera parameters form global context supplied to every transformer block.
+        At block <math><msub><mi>ℓ</mi><mi>c</mi></msub></math>, the Factorized Condition Controller processes image-aligned layouts, persistent object tracks, and metric road topology through dense, sparse, and BEV branches.
+        Their residuals are fused as <math><msub><mi>Δ</mi><mi mathvariant="normal">FCC</mi></msub></math> and injected once into the backbone.
+        Neighboring-view attention maintains cross-view consistency, and the model is optimized using latent flow matching.
+      </figcaption>
+    </figure>
+
+    <section id="abstract" class="abstract" aria-labelledby="abstract-title">
+      <div class="wrap section">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>Controllable multi-view driving video generation requires integrating textual semantics, camera geometry, object motion, and road topology, which differ in how they are represented and where they guide generation. Existing methods often process these heterogeneous conditions through shared cross-attention or a unified ControlNet, which may cause cross-condition interference and expensive model adaptation. To alleviate this limitation, we propose WanDrive, a factorized conditioning framework that matches each condition to its representation, interaction mechanism, and injection scope.</p>
+        <p>Text and camera tokens are accessible to every transformer block, while a lightweight controller injects structured controls only once at an intermediate block. Specifically, image-aligned layouts modulate video features through a dense residual branch, object tracks guide video features through attention local to each frame and view, and HD maps are retrieved from a visibility-filtered ego-centric BEV memory. This design limits disruption to the pretrained video prior while improving visual quality and control fidelity. Under the same backbone, initial frame, conditioning inputs, and training protocol, WanDrive achieves an FVD<sub>multi</sub> of 12.3 and outperforms shared cross-attention and unified ControlNet baselines. Compared with the latter, it uses 98.4% fewer additional parameters and 27.6% less peak training memory.</p>
+      </div>
+    </section>
+
+    <section id="results" class="wrap section results" aria-labelledby="results-title">
+      <div class="section-heading">
+        <h2 id="results-title">Multi-view Demos</h2>
+      </div>
+
+      <figure class="video-gallery">
+        <div class="video-stage">
+          <video id="demo-player" aria-label="Driving demo: Industrial corridor" controls controlslist="nodownload" playsinline loop preload="none" width="1344" height="512" poster="./assets/posters/sample1.webp" src="./assets/videos/sample1.mp4">
+            Your browser does not support inline video playback.
+          </video>
+          <button type="button" id="play-demo" class="play-demo" aria-controls="demo-player" hidden>Play demo</button>
+          <button type="button" id="previous-demo" class="scene-step scene-step-previous" aria-label="Previous demo" aria-controls="demo-player" hidden></button>
+          <button type="button" id="next-demo" class="scene-step scene-step-next" aria-label="Next demo" aria-controls="demo-player" hidden></button>
+        </div>
+      </figure>
+
+      <ul class="scene-picker" aria-label="Driving scene selection" hidden>
+        <li>
+          <button type="button" class="scene-option" data-src="./assets/videos/sample1.mp4" data-poster="./assets/posters/sample1.webp" aria-label="Industrial corridor" aria-controls="demo-player" aria-pressed="true"></button>
+        </li>
+        <li>
+          <button type="button" class="scene-option" data-src="./assets/videos/sample2.mp4" data-poster="./assets/posters/sample2.webp" aria-label="Urban roadway" aria-controls="demo-player" aria-pressed="false"></button>
+        </li>
+        <li>
+          <button type="button" class="scene-option" data-src="./assets/videos/sample3.mp4" data-poster="./assets/posters/sample3.webp" aria-label="Truck-lined street" aria-controls="demo-player" aria-pressed="false"></button>
+        </li>
+        <li>
+          <button type="button" class="scene-option" data-src="./assets/videos/sample4.mp4" data-poster="./assets/posters/sample4.webp" aria-label="Wet roadway" aria-controls="demo-player" aria-pressed="false"></button>
+        </li>
+        <li>
+          <button type="button" class="scene-option" data-src="./assets/videos/sample5.mp4" data-poster="./assets/posters/sample5.webp" aria-label="Night drive" aria-controls="demo-player" aria-pressed="false"></button>
+        </li>
+      </ul>
+      <p id="scene-status" class="visually-hidden" role="status"></p>
+      <p id="video-error" class="video-error" role="status" hidden>
+        The clip could not be played.
+      </p>
+    </section>
+
+    <section id="supplementary" class="wrap section supplementary" aria-labelledby="supplementary-title">
+      <div class="section-heading">
+        <h2 id="supplementary-title">Supplementary</h2>
+      </div>
+      <iframe class="supplementary-preview" src="./assets/supplementary.pdf" title="WanDrive supplementary material PDF" loading="lazy"></iframe>
+    </section>
+
+    <section id="bibtex" class="wrap section citation" aria-labelledby="citation-title">
+      <div class="section-heading">
+        <h2 id="citation-title">BibTeX</h2>
+      </div>
+      <pre tabindex="0" aria-label="BibTeX citation"><code id="bibtex-content">None.</code></pre>
+    </section>
+
+    <section id="contact" class="wrap section contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <p>Due to confidentiality constraints, we are unable to release the source code. Feel free to contact Zihang Li at <a href="mailto:tealcloudli@gmail.com">tealcloudli@gmail.com</a>.</p>
+    </section>
+  </main>
+</body>
+</html>
